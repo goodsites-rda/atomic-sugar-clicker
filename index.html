@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atomic Sugar Clicker</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at top, #ffe5b4, #ffb347, #ff9a76);
+    color: #222;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    font-size: 2.5em;
+    margin: 20px;
+  }
+  #sugar-img {
+    width: 200px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  #sugar-img:active {
+    transform: scale(0.95);
+  }
+  #counter {
+    font-size: 1.5em;
+    margin: 10px;
+  }
+  .shop, .achievements {
+    background: rgba(255,255,255,0.2);
+    border-radius: 15px;
+    margin: 20px auto;
+    padding: 20px;
+    width: 90%;
+    max-width: 500px;
+  }
+  button {
+    background: #fff3d4;
+    border: 2px solid #f1b33c;
+    border-radius: 10px;
+    padding: 8px 16px;
+    margin: 5px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button:hover {
+    background: #ffe8a1;
+  }
+  .floating {
+    position: absolute;
+    color: #fff;
+    pointer-events: none;
+    animation: floatUp 1s ease-out;
+  }
+  @keyframes floatUp {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-50px); }
+  }
+</style>
+</head>
+<body>
+
+<h1>🍬 Atomic Sugar Clicker 🍬</h1>
+<img id="sugar-img" src="sugar.png" alt="Terrón de Azúcar Cuántico">
+<p id="counter">Terrones totales: 0</p>
+
+<div class="shop">
+  <h2>Mejoras</h2>
+  <div id="upgrades"></div>
+</div>
+
+<div class="achievements">
+  <h2>Logros</h2>
+  <ul id="achievements-list"></ul>
+</div>
+
+<script>
+let sugars = 0;
+let totalSugars = 0;
+let sugarPerClick = 1;
+let sugarPerSecond = 0;
+
+const upgrades = [
+  { name: "Caramelizador", baseCost: 50, cost: 50, sps: 1 },
+  { name: "Fundidor de Glucosa", baseCost: 200, cost: 200, sps: 5 },
+  { name: "Compresor Cuántico", baseCost: 1000, cost: 1000, sps: 25 },
+  { name: "Reactor de Antimateria", baseCost: 10000, cost: 10000, sps: 200 }
+];
+
+const achievements = [
+  { name: "Dulce Principiante", condition: () => totalSugars >= 100 },
+  { name: "Maestro del Caramelo", condition: () => totalSugars >= 1000 },
+  { name: "Azúcar Cuántico", condition: () => totalSugars >= 10000 },
+  { name: "Señor de la Antimateria", condition: () => totalSugars >= 100000 }
+];
+
+function updateCounter() {
+  document.getElementById("counter").textContent = 
+    `Terrones totales: ${Math.floor(sugars)} (+${sugarPerSecond}/s)`;
+}
+
+function clickSugar(e) {
+  sugars += sugarPerClick;
+  totalSugars += sugarPerClick;
+  updateCounter();
+  spawnFloatingText(e);
+  saveGame();
+  checkAchievements();
+}
+
+function spawnFloatingText(e) {
+  const float = document.createElement("div");
+  float.textContent = `+${sugarPerClick}`;
+  float.className = "floating";
+  float.style.left = e.pageX + "px";
+  float.style.top = e.pageY + "px";
+  document.body.appendChild(float);
+  setTimeout(() => float.remove(), 1000);
+}
+
+function renderUpgrades() {
+  const container = document.getElementById("upgrades");
+  container.innerHTML = "";
+  upgrades.forEach((u, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = `${u.name} (${u.cost} terrones) [+${u.sps}/s]`;
+    btn.onclick = () => buyUpgrade(i);
+    container.appendChild(btn);
+  });
+}
+
+function buyUpgrade(i) {
+  const u = upgrades[i];
+  if (sugars >= u.cost) {
+    sugars -= u.cost;
+    sugarPerSecond += u.sps;
+    u.cost = Math.floor(u.cost * 1.5);
+    updateCounter();
+    renderUpgrades();
+    saveGame();
+  }
+}
+
+function gameLoop() {
+  sugars += sugarPerSecond / 10;
+  totalSugars += sugarPerSecond / 10;
+  updateCounter();
+  checkAchievements();
+}
+
+function renderAchievements() {
+  const list = document.getElementById("achievements-list");
+  list.innerHTML = "";
+  achievements.forEach(a => {
+    const li = document.createElement("li");
+    li.textContent = `${a.name} ${a.unlocked ? "✅" : "❌"}`;
+    list.appendChild(li);
+  });
+}
+
+function checkAchievements() {
+  achievements.forEach(a => {
+    if (!a.unlocked && a.condition()) {
+      a.unlocked = true;
+      alert(`🎉 ¡Logro desbloqueado: ${a.name}!`);
+      saveGame();
+    }
+  });
+  renderAchievements();
+}
+
+function saveGame() {
+  localStorage.setItem("atomicSugarSave", JSON.stringify({
+    sugars, totalSugars, sugarPerClick, sugarPerSecond, upgrades, achievements
+  }));
+}
+
+function loadGame() {
+  const save = localStorage.getItem("atomicSugarSave");
+  if (save) {
+    const data = JSON.parse(save);
+    Object.assign(window, data);
+  }
+  renderUpgrades();
+  renderAchievements();
+  updateCounter();
+}
+
+document.getElementById("sugar-img").addEventListener("click", clickSugar);
+
+setInterval(gameLoop, 100);
+
+loadGame();
+</script>
+
+</body>
+</html>
