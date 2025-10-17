@@ -5,196 +5,323 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Atomic Sugar Clicker</title>
 <style>
+  * {
+    box-sizing: border-box;
+  }
+
   body {
-    font-family: 'Poppins', sans-serif;
-    background: radial-gradient(circle at top, #ffe5b4, #ffb347, #ff9a76);
-    color: #222;
-    text-align: center;
     margin: 0;
-    padding: 0;
+    font-family: "Poppins", sans-serif;
+    background: radial-gradient(circle at top, #ffd9b3, #ffaf87, #ff8c66);
+    color: #222;
+    overflow: hidden;
   }
-  h1 {
-    font-size: 2.5em;
-    margin: 20px;
-  }
-  #sugar-img {
-    width: 200px;
-    cursor: pointer;
-    transition: transform 0.1s;
-  }
-  #sugar-img:active {
-    transform: scale(0.95);
-  }
-  #counter {
-    font-size: 1.5em;
-    margin: 10px;
-  }
-  .shop, .achievements {
+
+  header {
+    text-align: center;
     background: rgba(255,255,255,0.2);
-    border-radius: 15px;
-    margin: 20px auto;
-    padding: 20px;
-    width: 90%;
-    max-width: 500px;
+    padding: 10px 0;
+    font-size: 1.3em;
+    font-weight: 600;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
   }
+
+  #stats {
+    font-size: 1em;
+    margin-top: 5px;
+  }
+
+  main {
+    display: flex;
+    height: calc(100vh - 80px);
+  }
+
+  /* --- Izquierda --- */
+  #left-panel {
+    width: 33.33%;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+  }
+
+  .menu-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
   button {
     background: #fff3d4;
     border: 2px solid #f1b33c;
     border-radius: 10px;
-    padding: 8px 16px;
-    margin: 5px;
+    padding: 10px;
+    font-weight: 600;
     cursor: pointer;
     transition: 0.2s;
   }
+
   button:hover {
     background: #ffe8a1;
   }
-  .floating {
+
+  #news-board {
+    text-align: center;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 10px;
+    font-style: italic;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* --- Centro --- */
+  #center-panel {
+    width: 33.33%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #sugar-img {
+    width: 250px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  #sugar-img:active {
+    transform: scale(0.95);
+  }
+
+  /* --- Derecha --- */
+  #right-panel {
+    width: 33.33%;
+    background: rgba(255,255,255,0.15);
+    overflow-y: auto;
+    padding: 15px;
+  }
+
+  .upgrade {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+
+  .upgrade img {
+    width: 50px;
+    height: 50px;
+    margin-right: 10px;
+    border-radius: 8px;
+  }
+
+  .upgrade-info {
+    text-align: left;
+  }
+
+  .upgrade-info h4 {
+    margin: 0;
+  }
+
+  .menu-panel {
     position: absolute;
-    color: #fff;
-    pointer-events: none;
-    animation: floatUp 1s ease-out;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    color: white;
   }
-  @keyframes floatUp {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-50px); }
+
+  .menu-content {
+    background: #222;
+    border-radius: 15px;
+    padding: 20px;
+    width: 80%;
+    max-width: 500px;
   }
+
+  .close-btn {
+    background: crimson;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    padding: 8px 16px;
+    float: right;
+    cursor: pointer;
+  }
+
 </style>
 </head>
 <body>
 
-<h1>🍬 Atomic Sugar Clicker 🍬</h1>
-<img id="sugar-img" src="sugar.png" alt="Terrón de Azúcar Cuántico">
-<p id="counter">Terrones totales: 0</p>
+<header>
+  <div>🍬 <strong>Atomic Sugar Clicker</strong> ⚛️</div>
+  <div id="stats">
+    Azúcar Cuántico: <span id="sugar-count">0</span> | 
+    Por segundo: <span id="sugar-ps">0</span>
+  </div>
+</header>
 
-<div class="shop">
-  <h2>Mejoras</h2>
-  <div id="upgrades"></div>
+<main>
+  <!-- Panel izquierdo -->
+  <section id="left-panel">
+    <div class="menu-buttons">
+      <button id="btn-opciones">⚙️ Opciones</button>
+      <button id="btn-estadisticas">📊 Estadísticas</button>
+      <button id="btn-actualizaciones">🧩 Actualizaciones</button>
+      <button id="btn-renacer">☢️ Renacer</button>
+    </div>
+
+    <div id="news-board">Bienvenido al laboratorio del azúcar cuántico...</div>
+  </section>
+
+  <!-- Panel central -->
+  <section id="center-panel">
+    <img id="sugar-img" src="quantum_sugar.png" alt="Azúcar Cuántico">
+  </section>
+
+  <!-- Panel derecho -->
+  <section id="right-panel">
+    <h2>Mejoras</h2>
+    <div id="upgrade-list"></div>
+  </section>
+</main>
+
+<!-- Menús emergentes -->
+<div id="menu-opciones" class="menu-panel">
+  <div class="menu-content">
+    <button class="close-btn" onclick="closeMenu('menu-opciones')">Cerrar</button>
+    <h2>Opciones</h2>
+    <p>Aquí podrás configurar sonido, idioma y otras cosas próximamente.</p>
+  </div>
 </div>
 
-<div class="achievements">
-  <h2>Logros</h2>
-  <ul id="achievements-list"></ul>
+<div id="menu-estadisticas" class="menu-panel">
+  <div class="menu-content">
+    <button class="close-btn" onclick="closeMenu('menu-estadisticas')">Cerrar</button>
+    <h2>Estadísticas</h2>
+    <div id="stats-content">Cargando logros...</div>
+  </div>
+</div>
+
+<div id="menu-actualizaciones" class="menu-panel">
+  <div class="menu-content">
+    <button class="close-btn" onclick="closeMenu('menu-actualizaciones')">Cerrar</button>
+    <h2>Actualizaciones</h2>
+    <div id="updates-content">Ninguna actualización registrada aún.</div>
+  </div>
+</div>
+
+<div id="menu-renacer" class="menu-panel">
+  <div class="menu-content">
+    <button class="close-btn" onclick="closeMenu('menu-renacer')">Cerrar</button>
+    <h2>Renacer</h2>
+    <p>El sistema de ascenso se desbloqueará en el futuro.</p>
+  </div>
 </div>
 
 <script>
-let sugars = 0;
-let totalSugars = 0;
-let sugarPerClick = 1;
+// --- Variables principales ---
+let sugar = 0;
 let sugarPerSecond = 0;
-
-const upgrades = [
-  { name: "Caramelizador", baseCost: 50, cost: 50, sps: 1 },
-  { name: "Fundidor de Glucosa", baseCost: 200, cost: 200, sps: 5 },
-  { name: "Compresor Cuántico", baseCost: 1000, cost: 1000, sps: 25 },
-  { name: "Reactor de Antimateria", baseCost: 10000, cost: 10000, sps: 200 }
+let upgrades = [
+  { name: "Caramelizador", cost: 50, img: "caramelizador.png", amount: 0, sps: 1 },
+  { name: "Fundidor de Glucosa", cost: 200, img: "fundidor.png", amount: 0, sps: 5 },
+  { name: "Compresor Cuántico", cost: 1000, img: "cuantico.png", amount: 0, sps: 25 },
+  { name: "Reactor de Antimateria", cost: 10000, img: "antimateria.png", amount: 0, sps: 200 }
 ];
 
-const achievements = [
-  { name: "Dulce Principiante", condition: () => totalSugars >= 100 },
-  { name: "Maestro del Caramelo", condition: () => totalSugars >= 1000 },
-  { name: "Azúcar Cuántico", condition: () => totalSugars >= 10000 },
-  { name: "Señor de la Antimateria", condition: () => totalSugars >= 100000 }
-];
-
-function updateCounter() {
-  document.getElementById("counter").textContent = 
-    `Terrones totales: ${Math.floor(sugars)} (+${sugarPerSecond}/s)`;
-}
-
-function clickSugar(e) {
-  sugars += sugarPerClick;
-  totalSugars += sugarPerClick;
-  updateCounter();
-  spawnFloatingText(e);
-  saveGame();
-  checkAchievements();
-}
-
-function spawnFloatingText(e) {
-  const float = document.createElement("div");
-  float.textContent = `+${sugarPerClick}`;
-  float.className = "floating";
-  float.style.left = e.pageX + "px";
-  float.style.top = e.pageY + "px";
-  document.body.appendChild(float);
-  setTimeout(() => float.remove(), 1000);
+function updateStats() {
+  document.getElementById("sugar-count").textContent = Math.floor(sugar);
+  document.getElementById("sugar-ps").textContent = sugarPerSecond;
 }
 
 function renderUpgrades() {
-  const container = document.getElementById("upgrades");
-  container.innerHTML = "";
+  const list = document.getElementById("upgrade-list");
+  list.innerHTML = "";
   upgrades.forEach((u, i) => {
-    const btn = document.createElement("button");
-    btn.textContent = `${u.name} (${u.cost} terrones) [+${u.sps}/s]`;
-    btn.onclick = () => buyUpgrade(i);
-    container.appendChild(btn);
+    const div = document.createElement("div");
+    div.className = "upgrade";
+    div.innerHTML = `
+      <img src="${u.img}" alt="${u.name}">
+      <div class="upgrade-info">
+        <h4>${u.name}</h4>
+        <p>Precio: ${u.cost} | Tienes: ${u.amount}</p>
+      </div>
+    `;
+    div.onclick = () => buyUpgrade(i);
+    list.appendChild(div);
   });
 }
 
 function buyUpgrade(i) {
   const u = upgrades[i];
-  if (sugars >= u.cost) {
-    sugars -= u.cost;
+  if (sugar >= u.cost) {
+    sugar -= u.cost;
+    u.amount++;
     sugarPerSecond += u.sps;
     u.cost = Math.floor(u.cost * 1.5);
-    updateCounter();
+    updateStats();
     renderUpgrades();
-    saveGame();
   }
 }
 
-function gameLoop() {
-  sugars += sugarPerSecond / 10;
-  totalSugars += sugarPerSecond / 10;
-  updateCounter();
-  checkAchievements();
+// --- Sistema de clic ---
+document.getElementById("sugar-img").addEventListener("click", () => {
+  sugar += 1;
+  updateStats();
+});
+
+// --- Producción automática ---
+setInterval(() => {
+  sugar += sugarPerSecond / 10;
+  updateStats();
+}, 100);
+
+// --- Menús ---
+function openMenu(id) {
+  document.getElementById(id).style.display = "flex";
 }
 
-function renderAchievements() {
-  const list = document.getElementById("achievements-list");
-  list.innerHTML = "";
-  achievements.forEach(a => {
-    const li = document.createElement("li");
-    li.textContent = `${a.name} ${a.unlocked ? "✅" : "❌"}`;
-    list.appendChild(li);
-  });
+function closeMenu(id) {
+  document.getElementById(id).style.display = "none";
 }
 
-function checkAchievements() {
-  achievements.forEach(a => {
-    if (!a.unlocked && a.condition()) {
-      a.unlocked = true;
-      alert(`🎉 ¡Logro desbloqueado: ${a.name}!`);
-      saveGame();
-    }
-  });
-  renderAchievements();
-}
+document.getElementById("btn-opciones").onclick = () => openMenu("menu-opciones");
+document.getElementById("btn-estadisticas").onclick = () => openMenu("menu-estadisticas");
+document.getElementById("btn-actualizaciones").onclick = () => openMenu("menu-actualizaciones");
+document.getElementById("btn-renacer").onclick = () => openMenu("menu-renacer");
 
-function saveGame() {
-  localStorage.setItem("atomicSugarSave", JSON.stringify({
-    sugars, totalSugars, sugarPerClick, sugarPerSecond, upgrades, achievements
-  }));
-}
+// --- Noticias dinámicas ---
+const newsList = [
+  "Los científicos descubren el Terrón Cuántico perfecto.",
+  "El Caramelizador entra en fase estable.",
+  "¡Nueva anomalía de glucosa detectada!",
+  "La antimateria se endulza en el laboratorio."
+];
+let newsIndex = 0;
+setInterval(() => {
+  newsIndex = (newsIndex + 1) % newsList.length;
+  document.getElementById("news-board").textContent = newsList[newsIndex];
+}, 5000);
 
-function loadGame() {
-  const save = localStorage.getItem("atomicSugarSave");
-  if (save) {
-    const data = JSON.parse(save);
-    Object.assign(window, data);
-  }
-  renderUpgrades();
-  renderAchievements();
-  updateCounter();
-}
-
-document.getElementById("sugar-img").addEventListener("click", clickSugar);
-
-setInterval(gameLoop, 100);
-
-loadGame();
+// Inicializar
+renderUpgrades();
+updateStats();
 </script>
+
+<!-- Script externo de logros -->
+<script src="logros.js"></script>
 
 </body>
 </html>
+
